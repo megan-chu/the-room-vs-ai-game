@@ -41,6 +41,11 @@ body {
   50% { transform: translateX(4px) rotate(4deg); }
 }
 
+@keyframes landing-crab-run {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
 @keyframes minion-hit {
   0%, 100% { transform: translateX(0) scale(1); filter: brightness(1); }
   22% { transform: translateX(-10px) scale(.85); filter: brightness(2.5); }

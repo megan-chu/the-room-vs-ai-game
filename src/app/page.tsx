@@ -1,9 +1,43 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Crosshair, ScanLine, Smartphone, Zap } from "lucide-react";
+import { MinionCreature } from "@/components/creatures";
 import thumbnail from "../../docs/thumbnail.jpg";
 
 const tech = ["Supabase Realtime", "Anonymous Auth", "Edge Functions", "gpt-6-luna"];
+const crabWave = [
+  { x: 3, y: 13, size: 0.44 }, { x: 13, y: 6, size: 0.62 },
+  { x: 23, y: 17, size: 0.48 }, { x: 34, y: 7, size: 0.78 },
+  { x: 45, y: 14, size: 0.56 }, { x: 56, y: 5, size: 0.86 },
+  { x: 68, y: 16, size: 0.5 }, { x: 79, y: 7, size: 0.72 },
+  { x: 91, y: 13, size: 0.55 }, { x: 99, y: 4, size: 0.82 },
+];
+
+function CrabWave({ compact = false }: { compact?: boolean }) {
+  const crabs = compact
+    ? crabWave.slice(0, 6).map((crab, index) => ({ ...crab, x: [5, 23, 41, 59, 77, 95][index] }))
+    : crabWave;
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      {crabs.map((crab, index) => (
+        <span
+          key={index}
+          className="absolute"
+          style={{ left: `${crab.x}%`, bottom: `${crab.y}%` }}
+        >
+          <span className="block -translate-x-1/2" style={{ transform: `translateX(-50%) scale(${crab.size})` }}>
+            <span
+              className="block origin-bottom"
+              style={{ animation: `landing-crab-run .42s ease-in-out ${index * -0.07}s infinite` }}
+            >
+              <MinionCreature kind="crab" />
+            </span>
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -18,6 +52,7 @@ export default function Home() {
             sizes="100vw"
             className="h-auto w-full"
           />
+          <CrabWave />
           <p className="sr-only">
             Live at Marina Bay. The Room vs The AI. Scan. Tap. Survive. The whole room fights one AI kaiju that learns from every attack and mutates every 15 seconds.
           </p>
@@ -35,6 +70,7 @@ export default function Home() {
               sizes="100vw"
               className="object-cover object-left"
             />
+            <CrabWave compact />
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#07152f] to-transparent" />
           </div>
           <div className="px-5 pb-5">
