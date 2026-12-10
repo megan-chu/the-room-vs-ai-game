@@ -142,20 +142,17 @@ export default function PlayPage() {
         return;
       }
       uidRef.current = uid;
-      const saved = sessionStorage.getItem(ZONE_KEY) as Zone | null;
-      if (saved && ZONES.includes(saved)) {
-        setZone(saved);
-        setPhase("joining");
-        const row = await joinGame(saved);
-        if (cancelled) return;
-        if (row) {
-          setPlayer(row);
-          setPhase("ready");
-        } else {
-          setPhase("pick-zone");
-        }
+      // No wings: everyone joins the same side of the room automatically.
+      setZone("center");
+      setPhase("joining");
+      const row = await joinGame("center");
+      if (cancelled) return;
+      if (row) {
+        setPlayer(row);
+        setPhase("ready");
       } else {
-        setPhase("pick-zone");
+        setErrorMsg("Couldn't join the battle. Is the game set up? Reload to retry.");
+        setPhase("error");
       }
     })();
     return () => {
@@ -440,7 +437,6 @@ export default function PlayPage() {
       <header className="flex items-center justify-between text-xs text-white/50">
         <span className="font-bold tracking-widest">THE ROOM vs THE AI</span>
         <span>
-          {zone ? `${ZONE_META[zone].label} · ` : ""}
           {phase === "ready" ? "● connected" : phase === "error" ? "✕ offline" : "○ joining…"}
         </span>
       </header>
@@ -484,10 +480,11 @@ export default function PlayPage() {
         <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
           <div className="text-6xl">💧</div>
           <h1 className="text-3xl font-black">You&apos;re in!</h1>
-          <p className="text-white/70">
-            {ZONE_META[player.zone].label}
-            {game ? ` · ${game.players} player${game.players === 1 ? "" : "s"} joined` : ""}
-          </p>
+          {game && (
+            <p className="text-white/70">
+              {game.players} player{game.players === 1 ? "" : "s"} joined
+            </p>
+          )}
           <div className="rounded-2xl bg-white/5 px-8 py-5">
             {game?.starts_at ? (
               <>
@@ -505,15 +502,6 @@ export default function PlayPage() {
             <li>👾 Shoot minions to unlock 🔥 ❄️ ⚡ and win tools.</li>
             <li>🐙 Hit the boss with its weakness for critical damage.</li>
           </ul>
-          <button
-            className="text-xs text-white/40 underline"
-            onPointerDown={() => {
-              sessionStorage.removeItem(ZONE_KEY);
-              setPhase("pick-zone");
-            }}
-          >
-            change seat
-          </button>
         </section>
       )}
 
@@ -521,7 +509,7 @@ export default function PlayPage() {
         <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <div className="text-7xl">🏆</div>
           <h1 className="text-4xl font-black">VICTORY!</h1>
-          <p className="text-white/70">Marina Bay is saved. Look at the big screen for the MVP wing!</p>
+          <p className="text-white/70">Marina Bay is saved. Look at the big screen for the top players!</p>
           <p className="text-sm text-white/50">Minions defeated with your help: {player.minion_kills}</p>
         </section>
       )}
@@ -587,7 +575,7 @@ export default function PlayPage() {
             <div className="rounded-xl bg-red-600 px-3 py-2 text-center text-sm font-black">
               {shieldLeft > 0
                 ? `🛡️ SHIELDED (${Math.ceil(shieldLeft / 1000)}s)`
-                : `⚠️ ${game.boss_title} IS ATTACKING YOUR WING! Half damage, use a 🛡️ Shield!`}
+                : `⚠️ ${game.boss_title} IS ATTACKING THE ROOM! Half damage, use a 🛡️ Shield!`}
             </div>
           )}
 

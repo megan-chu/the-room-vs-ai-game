@@ -614,13 +614,6 @@ export default function StagePage() {
             </div>
             <div>
               <p className="text-3xl font-black lg:text-4xl">{totalPlayers} players joined</p>
-              <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-white/70 lg:justify-start">
-                {ZONES.map((z) => (
-                  <span key={z}>
-                    {ZONE_META[z].label}: <b>{players[z]}</b>
-                  </span>
-                ))}
-              </div>
             </div>
             {host === "yes" && (
               <button
@@ -639,20 +632,6 @@ export default function StagePage() {
         <section className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-black/75 text-center">
           <p className="text-8xl">🏆</p>
           <h2 className="text-7xl font-black">VICTORY!</h2>
-          {mvp?.winner && (
-            <p className="text-3xl">
-              MVP: <b className="text-lightning">{ZONE_META[mvp.winner].label}</b>
-            </p>
-          )}
-          {mvp && (
-            <div className="flex gap-8 text-xl text-white/70">
-              {ZONES.map((z) => (
-                <span key={z}>
-                  {ZONE_META[z].label}: {mvp.totals[z].toLocaleString()}
-                </span>
-              ))}
-            </div>
-          )}
           {topPlayers.length > 0 && (
             <div className="rounded-2xl border border-white/15 bg-black/35 px-8 py-5 text-left">
               <p className="mb-3 text-xs font-black tracking-[.2em] text-cyan-200">TOP PLAYERS</p>
@@ -661,7 +640,7 @@ export default function StagePage() {
                   <div key={player.id}>
                     <span className="text-lightning">#{index + 1}</span> Player {player.id.slice(0, 4)}
                     <p className="text-sm text-white/50">
-                      {ZONE_META[player.zone].label} · {player.damage.toLocaleString()} damage
+                      {player.damage.toLocaleString()} damage
                     </p>
                   </div>
                 ))}
@@ -674,8 +653,9 @@ export default function StagePage() {
       {/* Corner: small QR during battle + host panel */}
       <aside className="absolute inset-x-3 bottom-3 z-40 flex flex-col items-end gap-2 sm:inset-x-auto sm:bottom-4 sm:right-4">
         {status !== "waiting" && playUrl && (
-          <div className="rounded-xl bg-white p-2">
-            <QRCodeSVG value={playUrl} size={96} />
+          <div className="flex flex-col items-center gap-1 rounded-xl bg-white p-2 text-black">
+            <QRCodeSVG value={playUrl} size={150} />
+            <span className="text-xs font-black">Scan to join</span>
           </div>
         )}
         <div className="w-full rounded-2xl bg-black/80 p-3 text-sm sm:w-72">
