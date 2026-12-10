@@ -140,8 +140,8 @@ export const TOOL_META: Record<Tool, { label: string; emoji: string; seconds: nu
   rapid: { label: "Rapid Fire", emoji: "🌀", seconds: 10, help: "Tap faster for 10s" },
 };
 
-/** 0 = no timer: the host starts the battle manually with "Start now". */
-export const LOBBY_COUNTDOWN_SECONDS = 0;
+/** Lobby countdown so players have time to scan the QR. The host can still press "Start now" early. */
+export const LOBBY_COUNTDOWN_SECONDS = 45;
 export const RAPID_TAPS_PER_SECOND = 14;
 export const ADAPT_INTERVAL_MS = 15_000;
 export const MAX_TAPS_PER_SECOND = 12;

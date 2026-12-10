@@ -332,7 +332,23 @@ export default function StagePage() {
     };
   }, [host]);
 
-  // No auto-start: only the host's "Start now" button starts a battle.
+  // Lobby countdown: when the 45 s timer runs out, the host stage starts the battle.
+  // Only for a fresh countdown (ended < 30 s ago), so an old lobby never starts by surprise.
+  const autoStarting = useRef(false);
+  useEffect(() => {
+    if (host !== "yes" || state?.status !== "waiting" || !state.starts_at) return;
+    const startsAt = Date.parse(state.starts_at);
+    const tick = window.setInterval(() => {
+      const late = Date.now() - startsAt;
+      if (late < 0 || late > 30_000 || autoStarting.current) return;
+      autoStarting.current = true;
+      void onStartNow().finally(() => {
+        autoStarting.current = false;
+      });
+    }, 250);
+    return () => window.clearInterval(tick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [host, state?.status, state?.starts_at]);
 
   // Keep minions on stage while the battle is active.
   useEffect(() => {
